@@ -1,0 +1,21 @@
+:root{color-scheme:light;--bg:#f5f4f0;--card:#fff;--ink:#242522;--muted:#777970;--line:#e8e7e1;--accent:#496b55}
+    *{box-sizing:border-box}
+    body{margin:0;padding:28px 16px 48px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:680px;margin:0 auto}
+    header{margin:8px 0 22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    h1{margin:7px 0 6px;font-size:clamp(30px,7vw,42px);letter-spacing:-1.5px}.sub{margin:0;color:var(--muted);line-height:1.5}
+    .progress-card,.command,.tip,.rewards,.panel,.empty{background:var(--card);border:1px solid var(--line);border-radius:17px}
+    .progress-card{padding:18px;margin-bottom:14px}.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700}#progressText{color:var(--accent);font-variant-numeric:tabular-nums}
+    .track{height:9px;background:#eeeee9;border-radius:99px;overflow:hidden;margin-top:12px}#bar{height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .2s}
+    .commands{display:grid;gap:10px}.command{padding:15px;display:grid;gap:12px}.command-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.name{font-size:18px;font-weight:750}.meaning{color:var(--muted);font-size:13px;margin-top:3px}
+    select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fafaf8;color:var(--ink);font:inherit;font-weight:600}
+    .tip,.rewards,.panel{margin-top:14px;padding:16px;line-height:1.5}.tip strong,.rewards strong,.panel strong{display:block;margin-bottom:6px}
+    .reward-row{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.reward-icon{font-size:22px;line-height:1.2}.reward-row p{margin:0}.reward-row small{color:var(--muted)}
+    .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+    button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:11px 14px;font:inherit;font-weight:650;cursor:pointer}
+    button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.danger{color:#a33;border-color:#eddada;background:#fffafa}.remove{padding:7px 10px;font-size:12px}
+    .panel{display:none}.panel.open{display:block}.form-grid{display:grid;gap:9px;margin-top:10px}.form-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .empty{padding:22px;text-align:center;color:var(--muted);line-height:1.5}
+    .file-input{display:none}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9db8a4;outline-offset:2px}
+    footer{color:var(--muted);text-align:center;font-size:12px;margin-top:22px}
