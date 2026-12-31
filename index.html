@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buddy Training Tracker</title>
+  <style>
+    :root{color-scheme:light;--bg:#f5f4f0;--card:#fff;--ink:#242522;--muted:#777970;--line:#e8e7e1;--accent:#496b55}
+    *{box-sizing:border-box}
+    body{margin:0;padding:28px 16px 48px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:680px;margin:0 auto}
+    header{margin:8px 0 22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    h1{margin:7px 0 6px;font-size:clamp(30px,7vw,42px);letter-spacing:-1.5px}.sub{margin:0;color:var(--muted);line-height:1.5}
+    .progress-card,.command,.tip,.rewards,.panel,.empty{background:var(--card);border:1px solid var(--line);border-radius:17px}
+    .progress-card{padding:18px;margin-bottom:14px}.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700}#progressText{color:var(--accent);font-variant-numeric:tabular-nums}
+    .track{height:9px;background:#eeeee9;border-radius:99px;overflow:hidden;margin-top:12px}#bar{height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .2s}
+    .commands{display:grid;gap:10px}.command{padding:15px;display:grid;gap:12px}.command-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.name{font-size:18px;font-weight:750}.meaning{color:var(--muted);font-size:13px;margin-top:3px}
+    select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fafaf8;color:var(--ink);font:inherit;font-weight:600}
+    .tip,.rewards,.panel{margin-top:14px;padding:16px;line-height:1.5}.tip strong,.rewards strong,.panel strong{display:block;margin-bottom:6px}
+    .reward-row{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.reward-icon{font-size:22px;line-height:1.2}.reward-row p{margin:0}.reward-row small{color:var(--muted)}
+    .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+    button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:11px 14px;font:inherit;font-weight:650;cursor:pointer}
+    button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.danger{color:#a33;border-color:#eddada;background:#fffafa}.remove{padding:7px 10px;font-size:12px}
+    .panel{display:none}.panel.open{display:block}.form-grid{display:grid;gap:9px;margin-top:10px}.form-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .empty{padding:22px;text-align:center;color:var(--muted);line-height:1.5}
+    .file-input{display:none}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9db8a4;outline-offset:2px}
+    footer{color:var(--muted);text-align:center;font-size:12px;margin-top:22px}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">🐾 Trainingslogboek</div>
+    <h1>Buddy Training</h1>
+    <p class="sub">Maak je eigen checklist. Er staan bewust geen commando's vooraf in: voeg zelf toe wat je wilt trainen.</p>
+  </header>
+
+  <section class="progress-card" aria-live="polite">
+    <div class="progress-top"><span>Vooruitgang</span><span id="progressText">0 / 0 beheerst</span></div>
+    <div class="track"><div id="bar"></div></div>
+  </section>
+
+  <section class="commands" id="commands" aria-label="Jouw commando's"></section>
+  <div class="actions">
+    <button class="primary" id="addButton">＋ Commando toevoegen</button>
+  </div>
+
+  <section class="panel" id="addPanel">
+    <strong>➕ Nieuw commando</strong>
+    <div class="form-grid">
+      <input id="newName" maxlength="60" placeholder="Commando (bv. Zit)" aria-label="Naam van het commando">
+      <input id="newMeaning" maxlength="120" placeholder="Wat moet Buddy doen? (optioneel)" aria-label="Betekenis van het commando">
+    </div>
+    <div class="form-actions"><button class="primary" id="saveCommand">Toevoegen</button><button id="cancelAdd">Annuleren</button></div>
+  </section>
+
+  <section class="panel open">
+    <strong>📦 Checklist importeren en exporteren</strong>
+    <p style="margin:0;color:var(--muted);font-size:14px">Exporteer je commando's en statussen naar een JSON-bestand, of importeer later dat bestand om je checklist terug te zetten.</p>
+    <div class="actions">
+      <button class="primary" id="exportButton">↓ Exporteer JSON</button>
+      <button id="importButton">↑ Importeer JSON</button>
+      <input class="file-input" id="importFile" type="file" accept=".json,application/json">
+    </div>
+  </section>
+
+  <section class="rewards">
+    <strong>🦴 Buddy's beloningen</strong>
+    <div class="reward-row"><span class="reward-icon">⭐</span><p><b>High reward:</b> middel kip, natuurlijk gedroogd.<br><small>Voor moeilijke oefeningen, nieuwe stappen of extra goede reacties.</small></p></div>
+    <div class="reward-row"><span class="reward-icon">🟤</span><p><b>Low reward:</b> droge brokjes (kibble).<br><small>Voor makkelijke oefeningen en commando's die Buddy al goed kent.</small></p></div>
+  </section>
+
+  <section class="tip">
+    <strong>💡 Trainingsregel</strong>
+    Oefen kort, beloon meteen wanneer Buddy het goed doet en maak het makkelijker als hij vastloopt.
+  </section>
+  <div class="actions"><button class="danger" id="reset">Reset statussen</button></div>
+  <footer>Je checklist wordt automatisch bewaard op dit toestel. Maak af en toe een JSON-export als back-up.</footer>
+</main>
+<script>
+  const storageKey = 'buddy-training-tracker-v3';
+  const validStatuses = new Set(['todo','practice','done']);
+  let commands = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved && Array.isArray(saved.commands)) commands = normalizeCommands(saved.commands);
+  } catch (_) { commands = []; }
+
+  const list = document.getElementById('commands');
+  const panel = document.getElementById('addPanel');
+  const addPanel = document.getElementById('addPanel');
+
+  function normalizeCommands(items) {
+    return items.filter(c => c && typeof c.name === 'string' && c.name.trim()).map((c, i) => ({
+      id: typeof c.id === 'string' && c.id ? c.id : `command-${Date.now()}-${i}`,
+      name: c.name.trim().slice(0,60),
+      meaning: typeof c.meaning === 'string' ? c.meaning.slice(0,120) : '',
+      status: validStatuses.has(c.status) ? c.status : 'todo'
+    }));
+  }
+  function persist() {
+    try { localStorage.setItem(storageKey, JSON.stringify({version:1,commands})); } catch (_) {}
+  }
+  function updateProgress() {
+    const mastered = commands.filter(c => c.status === 'done').length;
+    document.getElementById('progressText').textContent = `${mastered} / ${commands.length} beheerst`;
+    document.getElementById('bar').style.width = (commands.length ? mastered / commands.length * 100 : 0) + '%';
+  }
+  function render() {
+    list.innerHTML = '';
+    if (!commands.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML = '<div style="font-size:30px;margin-bottom:8px">🐾</div><b>Nog geen commando\\'s</b><br>Druk op “Commando toevoegen” om je eerste oefening aan te maken.';
+      list.append(empty);
+    }
+    commands.forEach(command => {
+      const article = document.createElement('article');
+      article.className = 'command';
+      const top = document.createElement('div');
+      top.className = 'command-top';
+      const info = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = command.name;
+      const meaning = document.createElement('div');
+      meaning.className = 'meaning';
+      meaning.textContent = command.meaning || 'Eigen commando';
+      info.append(name, meaning);
+      top.append(info);
+
+      const remove = document.createElement('button');
+      remove.className = 'remove danger';
+      remove.type = 'button';
+      remove.textContent = 'Verwijder';
+      remove.setAttribute('aria-label', `Verwijder ${command.name}`);
+      remove.addEventListener('click', () => {
+        if (confirm(`Commando '${command.name}' verwijderen?`)) {
+          commands = commands.filter(c => c.id !== command.id);
+          persist(); render();
+        }
+      });
+      top.append(remove);
+
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', `Status ${command.name}`);
+      [['todo','⬜ Nog niet geleerd'],['practice','🟡 Aan het oefenen'],['done','🟢 Beheerst']].forEach(([value,label]) => {
+        const option = document.createElement('option');
+        option.value = value; option.textContent = label; select.append(option);
+      });
+      select.value = command.status;
+      select.addEventListener('change', () => {
+        command.status = select.value; persist(); updateProgress();
+      });
+      article.append(top, select);
+      list.append(article);
+    });
+    updateProgress();
+  }
+
+  document.getElementById('addButton').addEventListener('click', () => {
+    addPanel.classList.add('open');
+    document.getElementById('newName').focus();
+  });
+  document.getElementById('cancelAdd').addEventListener('click', () => {
+    addPanel.classList.remove('open');
+    document.getElementById('newName').value = '';
+    document.getElementById('newMeaning').value = '';
+  });
+  document.getElementById('saveCommand').addEventListener('click', () => {
+    const name = document.getElementById('newName').value.trim();
+    const meaning = document.getElementById('newMeaning').value.trim();
+    if (!name) { alert('Vul eerst een commando in.'); document.getElementById('newName').focus(); return; }
+    if (commands.some(c => c.name.toLowerCase() === name.toLowerCase())) { alert('Dat commando bestaat al.'); return; }
+    commands.push({id:`command-${Date.now()}`,name,meaning,status:'todo'});
+    persist(); render();
+    document.getElementById('newName').value = '';
+    document.getElementById('newMeaning').value = '';
+    addPanel.classList.remove('open');
+  });
+
+  document.getElementById('exportButton').addEventListener('click', () => {
+    const data = {app:'Buddy Training Tracker',version:1,exportedAt:new Date().toISOString(),commands};
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'buddy-checklist.json';
+    document.body.append(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importButton').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files && importFile.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = Array.isArray(parsed) ? parsed : parsed.commands;
+      if (!Array.isArray(incoming)) throw new Error('Geen commands-lijst gevonden.');
+      const imported = normalizeCommands(incoming);
+      if (incoming.length && !imported.length) throw new Error('Geen geldige commando’s gevonden.');
+      if (!confirm(`Deze import bevat ${imported.length} commando('s). Je huidige checklist wordt vervangen. Doorgaan?`)) return;
+      commands = imported;
+      persist(); render();
+      alert('Checklist succesvol geïmporteerd!');
+    } catch (error) {
+      alert('Dit JSON-bestand kon niet worden geïmporteerd. Controleer of het een Buddy-checklistbestand is.\\n' + error.message);
+    } finally {
+      importFile.value = '';
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    if (!confirm('Alle statussen terugzetten naar “Nog niet geleerd”? Je commando’s blijven behouden.')) return;
+    commands = commands.map(c => ({...c,status:'todo'}));
+    persist(); render();
+  });
+  render();
+</script>
+</body>
+</html>
